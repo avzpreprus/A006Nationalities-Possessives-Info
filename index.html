@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Russian Vocabulary Practice — A005</title>
+
+<style>
+:root {
+  --bg: #f7f7f5;
+  --card: #ffffff;
+  --text: #252525;
+  --muted: #888888;
+  --accent: #617d70;
+  --accent-light: #eaf0ec;
+  --border: #e9e9e6;
+  --wrong: #c66b62;
+  --correct: #5b8b70;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+button { font: inherit; }
+
+.container {
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 32px 22px 60px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 36px;
+}
+
+.logo {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: .3px;
+}
+
+.level {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+h1 {
+  font-size: 27px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  letter-spacing: -.7px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+.tab {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--muted);
+  padding: 12px 5px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.direction {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+.direction button {
+  flex: 1;
+  padding: 12px 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.direction button.active {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.progress {
+  height: 5px;
+  background: #e8e8e5;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 27px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width .3s;
+}
+
+.flashcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  min-height: 265px;
+  padding: 35px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+}
+
+.card-label {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 24px;
+}
+
+.word {
+  font-size: clamp(30px, 7vw, 43px);
+  font-weight: 600;
+  margin-bottom: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.translation {
+  font-size: 20px;
+  color: var(--muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 13px 0 23px;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 14px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.btn:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.quiz-question {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 35px 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.quiz-word {
+  font-size: clamp(25px, 6vw, 35px);
+  font-weight: 600;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.option {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 8px;
+  cursor: pointer;
+  font-size: 14px;
+  min-height: 55px;
+  overflow-wrap: anywhere;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.option.correct {
+  background: #edf4ef;
+  border-color: var(--correct);
+  color: var(--correct);
+}
+
+.option.wrong {
+  background: #fbefed;
+  border-color: var(--wrong);
+  color: var(--wrong);
+}
+
+.feedback {
+  min-height: 40px;
+  text-align: center;
+  font-size: 14px;
+  padding: 15px 0 5px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.stat {
+  flex: 1;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 15px 8px;
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.hidden { display: none !important; }
+
+.footer {
+  margin-top: 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media(max-width: 420px) {
+  .container { padding: 24px 16px 45px; }
+  h1 { font-size: 24px; }
+  .flashcard { min-height: 235px; }
+  .options { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="top">
+    <div class="logo">РУССКИЙ · PRACTICE</div>
+    <div class="level" id="levelLabel">A0 · VOCABULARY</div>
+  </div>
+
+  <h1 id="lessonTitle">Nationalities, Possessives & Basic Information</h1>
+
+  <div class="subtitle" id="lessonSubtitle">
+    Урок A005 · Национальности, притяжательные местоимения и основная информация
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="cards">Flashcards</button>
+    <button class="tab" data-mode="quiz">Practice</button>
+  </div>
+
+  <div class="direction" id="directionControls">
+    <button class="active" data-direction="ru">Russian → English</button>
+    <button data-direction="en">English → Russian</button>
+  </div>
+
+  <!-- FLASHCARDS -->
+
+  <div id="cardsMode">
+
+    <div class="progress-info">
+      <span id="cardCounter">Card 1 / 92</span>
+      <span id="knownCounter">Known: 0</span>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" id="cardProgress"></div>
+    </div>
+
+    <div class="flashcard" id="flashcard">
+
+      <div class="card-label" id="cardLabel">RUSSIAN</div>
+
+      <div class="word" id="cardWord">страна́</div>
+
+      <div class="translation hidden" id="cardTranslation">
+        country
+      </div>
+
+    </div>
+
+    <div class="hint" id="cardHint">
+      Click the card to reveal the answer
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="previousBtn">← Previous</button>
+      <button class="btn primary" id="nextBtn">Next →</button>
+    </div>
+
+    <div class="controls" style="margin-top:10px">
+      <button class="btn" id="unknownBtn">Don't know yet</button>
+      <button class="btn" id="knownBtn">I know this ✓</button>
+    </div>
+
+  </div>
+
+
+  <!-- QUIZ -->
+
+  <div id="quizMode" class="hidden">
+
+    <div class="progress-info">
+      <span id="quizCounter">Question 1</span>
+      <span id="quizScore">Score: 0</span>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" id="quizProgress"></div>
+    </div>
+
+    <div class="quiz-question">
+
+      <div class="card-label" id="quizDirection">
+        WHAT DOES IT MEAN?
+      </div>
+
+      <div class="quiz-word" id="quizWord">страна́</div>
+
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="btn primary" id="nextQuestion"
+            style="width:100%" disabled>
+      Next question →
+    </button>
+
+  </div>
+
+
+  <!-- STATISTICS -->
+
+  <div class="stats">
+
+    <div class="stat">
+      <div class="stat-number" id="totalStat">92</div>
+      <div class="stat-label">TOTAL WORDS</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-number" id="knownStat">0</div>
+      <div class="stat-label">LEARNED</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-number" id="accuracyStat">0%</div>
+      <div class="stat-label">ACCURACY</div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    Russian Vocabulary Practice
+  </div>
+
+</div>
+
+
+<script>
+
+// ==========================================
+// 1. VOCABULARY DATABASE — A005
+// ==========================================
+
+const words = [
+  // 1. NATIONALITIES — НАЦИОНАЛЬНОСТИ
+
+  {ru:"францу́з", en:"Frenchman"},
+  {ru:"францу́женка", en:"Frenchwoman"},
+  {ru:"италья́нец", en:"Italian (man)"},
+  {ru:"италья́нка", en:"Italian (woman)"},
+  {ru:"япо́нец", en:"Japanese (man)"},
+  {ru:"япо́нка", en:"Japanese (woman)"},
+  {ru:"кита́ец", en:"Chinese (man)"},
+  {ru:"китая́нка", en:"Chinese (woman)"},
+  {ru:"кана́дец", en:"Canadian (man)"},
+  {ru:"кана́дка", en:"Canadian (woman)"},
+  {ru:"ру́сский", en:"ethnic Russian (man)"},
+  {ru:"ру́сская", en:"ethnic Russian (woman)"},
+  {ru:"россия́нин", en:"Russian citizen (man)"},
+  {ru:"россия́нка", en:"Russian citizen (woman)"},
+  {ru:"америка́нец", en:"American (man)"},
+  {ru:"америка́нка", en:"American (woman)"},
+
+  // 2. POSSESSIVES — ПРИТЯЖАТЕЛЬНЫЕ МЕСТОИМЕНИЯ
+
+  {ru:"чей / чья / чьё / чьи", en:"whose"},
+  {ru:"Чья э́то су́мка?", en:"Whose bag is this?"},
+  {ru:"мой / моя́ / моё / мои́", en:"my"},
+  {ru:"твой / твоя́ / твоё / твои́", en:"your (informal)"},
+  {ru:"его́", en:"his"},
+  {ru:"её", en:"her"},
+  {ru:"наш / на́ша / на́ше / на́ши", en:"our"},
+  {ru:"ваш / ва́ша / ва́ше / ва́ши", en:"your (formal or plural)"},
+  {ru:"их", en:"their"},
+  {ru:"Э́то не моя́ кни́га, э́то его́ кни́га.", en:"This is not my book, this is his book."},
+  {ru:"Э́то на́ши де́ти.", en:"These are our children."},
+
+  // 3. FAVOURITES — ЛЮБИМОЕ
+
+  {ru:"люби́мый / люби́мая / люби́мое / люби́мые", en:"favourite"},
+  {ru:"фильм", en:"film; movie"},
+  {ru:"Како́й твой люби́мый фильм?", en:"What is your favourite film?"},
+  {ru:"кни́га", en:"book"},
+  {ru:"еда́", en:"food"},
+  {ru:"живо́тное", en:"animal"},
+  {ru:"Моё люби́мое живо́тное — кот.", en:"My favourite animal is a cat."},
+  {ru:"актёр", en:"actor"},
+  {ru:"актри́са", en:"actress"},
+  {ru:"музыка́нт", en:"musician"},
+
+  // 4. AGE & PHONE NUMBER — ВОЗРАСТ И НОМЕР ТЕЛЕФОНА
+
+  {ru:"Ско́лько тебе́ лет?", en:"How old are you?"},
+  {ru:"Мне … год / го́да / лет.", en:"I am … years old."},
+  {ru:"Мне два́дцать пять лет.", en:"I am twenty-five years old."},
+  {ru:"но́мер телефо́на", en:"phone number"},
+  {ru:"Како́й твой но́мер телефо́на?", en:"What is your phone number?"},
+
+  // 5. OTHER WORDS — ДРУГИЕ СЛОВА
+
+  {ru:"пра́вда", en:"truth; true"},
+  {ru:"непра́вда", en:"untruth; not true"}
+
+  
+];
+
+
+// ==========================================
+// 2. STATE
+// ==========================================
+
+let currentMode = "cards";
+let direction = "ru";
+
+let cardIndex = 0;
+let isFlipped = false;
+
+let quizQuestions = [];
+let quizIndex = 0;
+let score = 0;
+let answered = false;
+
+let known = [];
+let correctAnswers = 0;
+let totalAnswers = 0;
+
+const $ = id => document.getElementById(id);
+
+
+// ==========================================
+// 3. PROGRESS STORAGE
+// ==========================================
+
+function storageKey() {
+  return "russian-practice-A006";
+}
+
+function loadProgress() {
+
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(storageKey()) || "{}"
+    );
+
+    known = Array.isArray(data.known) ? data.known : [];
+    correctAnswers = Number(data.correctAnswers) || 0;
+    totalAnswers = Number(data.totalAnswers) || 0;
+
+  } catch(e) {
+    known = [];
+    correctAnswers = 0;
+    totalAnswers = 0;
+  }
+}
+
+function saveProgress() {
+
+  localStorage.setItem(storageKey(), JSON.stringify({
+    known,
+    correctAnswers,
+    totalAnswers
+  }));
+}
+
+
+// ==========================================
+// 4. DIRECTION
+// ==========================================
+
+document.querySelectorAll("[data-direction]").forEach(btn => {
+
+  btn.onclick = () => {
+
+    direction = btn.dataset.direction;
+
+    document.querySelectorAll("[data-direction]")
+      .forEach(b => b.classList.toggle(
+        "active", b === btn
+      ));
+
+    cardIndex = 0;
+    isFlipped = false;
+
+    renderCard();
+
+    if (currentMode === "quiz") {
+      startQuiz();
+    }
+  };
+});
+
+
+// ==========================================
+// 5. FLASHCARDS
+// ==========================================
+
+function renderCard() {
+
+  if (!words.length) return;
+
+  const word = words[cardIndex];
+
+  const showRussian = direction === "ru" ?
+    !isFlipped : isFlipped;
+
+  $("cardWord").textContent = word.ru;
+  $("cardTranslation").textContent = word.en;
+
+  $("cardWord").classList.toggle(
+    "hidden", !showRussian
+  );
+
+  $("cardTranslation").classList.toggle(
+    "hidden", showRussian
+  );
+
+  $("cardLabel").textContent = showRussian ?
+    "RUSSIAN" : "ENGLISH";
+
+  $("cardHint").textContent = isFlipped ?
+    "Click the card to return" :
+    "Click the card to reveal the answer";
+
+  $("cardCounter").textContent =
+    "Card " + (cardIndex + 1) + " / " + words.length;
+
+  $("knownCounter").textContent =
+    "Known: " + known.length;
+
+  $("cardProgress").style.width =
+    ((cardIndex + 1) / words.length * 100) + "%";
+
+  $("previousBtn").disabled = cardIndex === 0;
+  $("nextBtn").disabled = cardIndex === words.length - 1;
+}
+
+function flipCard() {
+
+  isFlipped = !isFlipped;
+  renderCard();
+}
+
+$("flashcard").addEventListener("click", flipCard);
+
+
+function nextCard() {
+
+  if (cardIndex < words.length - 1) {
+    cardIndex++;
+    isFlipped = false;
+    renderCard();
+  }
+}
+
+
+$("previousBtn").onclick = () => {
+
+  if (cardIndex > 0) {
+    cardIndex--;
+    isFlipped = false;
+    renderCard();
+  }
+};
+
+
+$("nextBtn").onclick = nextCard;
+
+
+// Mark a word as learned
+
+$("knownBtn").onclick = () => {
+
+  const word = words[cardIndex].ru;
+
+  if (!known.includes(word)) {
+    known.push(word);
+  }
+
+  saveProgress();
+  updateStats();
+
+  if (cardIndex < words.length - 1) {
+    cardIndex++;
+  } else {
+    cardIndex = 0;
+  }
+
+  isFlipped = false;
+  renderCard();
+};
+
+
+// If unknown, simply move to the next card.
+// The word remains in the vocabulary.
+
+$("unknownBtn").onclick = nextCard;
+
+
+// ==========================================
+// 6. QUIZ
+// ==========================================
+
+function shuffle(array) {
+
+  return [...array].sort(() => Math.random() - 0.5);
+}
+
+
+function startQuiz() {
+
+  quizQuestions = shuffle(words);
+
+  quizIndex = 0;
+  score = 0;
+
+  $("nextQuestion").textContent = "Next question →";
+
+  $("nextQuestion").onclick = () => {
+    quizIndex++;
+    renderQuestion();
+  };
+
+  showMode("quiz");
+  renderQuestion();
+}
+
+
+function renderQuestion() {
+
+  if (quizIndex >= quizQuestions.length) {
+    showQuizResult();
+    return;
+  }
+
+  answered = false;
+
+  const word = quizQuestions[quizIndex];
+
+  $("quizDirection").textContent =
+    direction === "ru" ?
+    "WHAT DOES IT MEAN?" :
+    "WHAT IS THE RUSSIAN WORD?";
+
+  $("quizWord").textContent =
+    direction === "ru" ? word.ru : word.en;
+
+  $("quizCounter").textContent =
+    "Question " + (quizIndex + 1) +
+    " / " + quizQuestions.length;
+
+  $("quizScore").textContent = "Score: " + score;
+
+  $("quizProgress").style.width =
+    (quizIndex / quizQuestions.length * 100) + "%";
+
+  $("feedback").textContent = "";
+  $("nextQuestion").disabled = true;
+
+  // Avoid duplicate answer options.
+  // For Russian → English, English translations must be unique.
+  // For English → Russian, Russian words must be unique.
+
+  const correctAnswer = direction === "ru" ?
+    word.en : word.ru;
+
+  const distractors = shuffle(
+    words.filter(w => {
+      if (w.ru === word.ru) return false;
+
+      const answer = direction === "ru" ? w.en : w.ru;
+
+      return answer !== correctAnswer;
+    })
+  ).slice(0, 3);
+
+  const choices = shuffle([word, ...distractors]);
+
+  const options = $("options");
+
+  options.innerHTML = "";
+
+  choices.forEach(choice => {
+
+    const btn = document.createElement("button");
+
+    btn.className = "option";
+
+    btn.textContent =
+      direction === "ru" ? choice.en : choice.ru;
+
+    btn.onclick = () => checkAnswer(btn, choice, word);
+
+    options.appendChild(btn);
+  });
+}
+
+
+function checkAnswer(button, choice, correct) {
+
+  if (answered) return;
+
+  answered = true;
+
+  const isCorrect = choice.ru === correct.ru;
+
+  document.querySelectorAll(".option").forEach(btn => {
+    btn.disabled = true;
+  });
+
+  if (isCorrect) {
+
+    button.classList.add("correct");
+
+    $("feedback").textContent = "Correct! Отлично!";
+
+    score++;
+    correctAnswers++;
+
+    if (!known.includes(correct.ru)) {
+      known.push(correct.ru);
+    }
+
+  } else {
+
+    button.classList.add("wrong");
+
+    const correctAnswer =
+      direction === "ru" ? correct.en : correct.ru;
+
+    $("feedback").textContent =
+      "Not quite. Correct answer: " + correctAnswer;
+
+    document.querySelectorAll(".option").forEach(btn => {
+
+      if (btn.textContent === correctAnswer) {
+        btn.classList.add("correct");
+      }
+    });
+  }
+
+  totalAnswers++;
+
+  saveProgress();
+  updateStats();
+
+  $("quizScore").textContent = "Score: " + score;
+
+  $("nextQuestion").disabled = false;
+}
+
+
+function showQuizResult() {
+
+  $("quizDirection").textContent = "YOUR RESULT";
+
+  $("quizWord").textContent =
+    score + " / " + quizQuestions.length;
+
+  $("options").innerHTML = "";
+
+  $("feedback").textContent =
+    "Great work! Keep practising.";
+
+  $("quizProgress").style.width = "100%";
+
+  $("nextQuestion").disabled = false;
+  $("nextQuestion").textContent = "Try again";
+
+  $("nextQuestion").onclick = startQuiz;
+}
+
+
+// ==========================================
+// 7. NAVIGATION
+// ==========================================
+
+function showMode(mode) {
+
+  currentMode = mode;
+
+  $("cardsMode").classList.toggle(
+    "hidden", mode !== "cards"
+  );
+
+  $("quizMode").classList.toggle(
+    "hidden", mode !== "quiz"
+  );
+
+  $("directionControls").classList.toggle(
+    "hidden", mode === "quiz"
+  );
+
+  document.querySelectorAll(".tab").forEach(tab => {
+
+    tab.classList.toggle(
+      "active", tab.dataset.mode === mode
+    );
+  });
+}
+
+
+document.querySelectorAll(".tab").forEach(tab => {
+
+  tab.onclick = () => {
+
+    if (tab.dataset.mode === "quiz") {
+      startQuiz();
+    } else {
+      showMode("cards");
+      renderCard();
+    }
+  };
+});
+
+
+// ==========================================
+// 8. STATISTICS
+// ==========================================
+
+function updateStats() {
+
+  $("totalStat").textContent = words.length;
+
+  $("knownStat").textContent = known.length;
+
+  $("accuracyStat").textContent = totalAnswers ?
+    Math.round(correctAnswers / totalAnswers * 100) + "%" :
+    "0%";
+
+  $("knownCounter").textContent =
+    "Known: " + known.length;
+}
+
+
+// ==========================================
+// 9. START
+// ==========================================
+
+function init() {
+
+  loadProgress();
+
+  $("totalStat").textContent = words.length;
+
+  renderCard();
+  updateStats();
+}
+
+init();
+
+</script>
+
+</body>
+</html>
